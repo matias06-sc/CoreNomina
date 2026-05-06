@@ -1,0 +1,56 @@
+/* Global reset + full-width/full-height layout */
+:root {
+  --lp-bg: #0b1020;
+  --lp-surface: rgba(255, 255, 255, 0.06);
+  --lp-border: rgba(255, 255, 255, 0.12);
+  --lp-text: rgba(255, 255, 255, 0.86);
+  --lp-muted: rgba(255, 255, 255, 0.66);
+  --lp-heading: #ffffff;
+  --lp-primary: #7c3aed;
+  --lp-primary-2: #22c55e;
+
+  --lp-container: 1240px;
+  --lp-gutter: clamp(16px, 5vw, 80px);
+  --lp-header-h: 72px;
+
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
+    'Apple Color Emoji', 'Segoe UI Emoji';
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--lp-bg);
+  color: var(--lp-text);
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
