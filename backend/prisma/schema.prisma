@@ -1,0 +1,90 @@
+// Planillas Perú — SQLite por defecto (cambiar DATABASE_URL para PostgreSQL en producción)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// Parámetros legales y comerciales configurables por empresa (tasas, topes, regímenes).
+model Empresa {
+  id        String @id @default(cuid())
+  ruc       String @unique
+  razonSocial String
+  activa    Boolean @default(true)
+
+  /// % aporte AFP por defecto si el empleado no define uno (ej. 10, 10.25 según AFP).
+  afpPorcentajeDefecto Decimal @default(10)
+
+  /// ESSALUD a cargo del empleador — régimen general (% sobre planilla o remuneración según política interna).
+  essaludPorcentajeGeneral Decimal @default(9)
+  /// ESSALUD — MYPE / Régimen simplificado (configurable; muchas empresas usan el mismo % hasta norma vigente).
+  essaludPorcentajeMype    Decimal @default(9)
+
+  /// Asignación familiar: monto fijo mensual si aplica (actualizar según normativa / RMV).
+  asignacionFamiliarMonto Decimal @default(102.5)
+  /// Solo aplica si el sueldo bruto del trabajador es menor o igual a este tope (null = sin tope).
+  asignacionFamiliarTopeSueldo Decimal?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  empleados Empleado[]
+  planillas Planilla[]
+}
+
+enum RegimenLaboral {
+  MYPE
+  GENERAL
+}
+
+model Empleado {
+  id        String @id @default(cuid())
+  empresaId String
+  empresa   Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  nombres   String
+  apellidos String
+  dni       String
+
+  regimenLaboral RegimenLaboral
+  /// Nombre comercial AFP (Integra, Prima, Profuturo, Habitat, etc.).
+  afpNombre String?
+  /// Si null, usa empresa.afpPorcentajeDefecto.
+  afpPorcentajePersonalizado Decimal?
+
+  sueldoBruto Decimal
+  /// Derecho a asignación familiar según condiciones de la empresa y del trabajador.
+  derechoAsignacionFamiliar Boolean @default(true)
+
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([empresaId])
+  @@index([dni])
+}
+
+/// Planilla por periodo; `items` almacena líneas calculadas (empleado + montos) en JSON para mantener el esquema en 3 modelos.
+model Planilla {
+  id        String @id @default(cuid())
+  empresaId String
+  empresa   Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  anio Int
+  mes  Int
+
+  estado String @default("BORRADOR")
+
+  /// [{ "empleadoId", "nombres", "apellidos", "afpMonto", "essaludMontoEmpleador", "asignacionFamiliar", "sueldoNeto" }]
+  items Json
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([empresaId, anio, mes])
+  @@index([empresaId])
+}
